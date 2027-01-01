@@ -78,7 +78,7 @@ class MainActivity : Activity() {
         body.addView(Button(this).apply { text=label; setOnClickListener { action() } })
     }
     private fun field(hint: String): EditText {
-        val e = EditText(this).apply { this.hint=hint; singleLine=true }
+        val e = EditText(this).apply { this.hint=hint; setSingleLine(true) }
         body.addView(e); return e
     }
     private fun showHome() {
