@@ -27,7 +27,8 @@ jobs:
           cache-provider: basic
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
-      - name: Test APK in Android emulator
+      - name: Test APK in Android emulator (skipped as requested)
+        if: false
         uses: reactivecircus/android-emulator-runner@v2
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
