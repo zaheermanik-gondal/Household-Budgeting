@@ -63,7 +63,8 @@ class MainActivity:Activity(){
   val nav=BottomNavigationView(this).apply{
    setBackgroundColor(C.white);elevation=dp(10).toFloat();labelVisibilityMode=BottomNavigationView.LABEL_VISIBILITY_LABELED
    menu.add(0,101,0,"Home").setIcon(android.R.drawable.ic_menu_view);menu.add(0,102,1,"Activity").setIcon(android.R.drawable.ic_menu_recent_history);menu.add(0,103,2,"Plans").setIcon(android.R.drawable.ic_menu_agenda);menu.add(0,104,3,"Insights").setIcon(android.R.drawable.ic_menu_sort_by_size)
-   setOnItemSelectedListener{when(it.itemId){101->screen(101);102->screen(102);103->screen(103);104->screen(104)};true};selectedItemId=which
+   selectedItemId=which
+   setOnItemSelectedListener{when(it.itemId){101->screen(101);102->screen(102);103->screen(103);104->screen(104)};true}
   };root.addView(nav,LinearLayout.LayoutParams(-1,dp(64)));setContentView(root)
   when(which){101->home();102->activityPage();103->plansPage();104->insightsPage()}
  }
