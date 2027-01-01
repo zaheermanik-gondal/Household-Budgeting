@@ -29,8 +29,6 @@ jobs:
         run: gradle --no-daemon assembleDebug
       - name: Test APK startup in Android emulator
         uses: reactivecircus/android-emulator-runner@v2
-        env:
-          ANDROID_I_WANT_MY_TCG: "yes"
         with:
           api-level: 35
           arch: x86_64
@@ -39,18 +37,31 @@ jobs:
           script: |
             set -eu
             mkdir -p app-test-results
-            trap 'adb logcat -d > app-test-results/logcat.txt 2>&1 || true; adb shell dumpsys activity activities > app-test-results/activities.txt 2>&1 || true' EXIT
             adb install app/build/outputs/apk/debug/app-debug.apk
             adb logcat -c
             adb shell am force-stop pk.household.budget
-            adb shell am start -W -n pk.household.budget/.MainActivity
-            sleep 8
-            adb shell dumpsys activity activities > app-test-results/startup-activities.txt
+            adb shell am start -W -n pk.household.budget/.MainActivity | tee app-test-results/launch.txt
+            sleep 12
+            adb shell pidof pk.household.budget > app-test-results/app-pid.txt 2>&1 || true
+            adb shell dumpsys activity activities > app-test-results/startup-activities.txt 2>&1 || true
+            adb shell dumpsys window windows > app-test-results/windows.txt 2>&1 || true
             adb exec-out screencap -p > app-test-results/home.png
-            adb shell uiautomator dump /sdcard/window.xml >/dev/null
-            adb pull /sdcard/window.xml app-test-results/home.xml >/dev/null
-            grep -q 'YOUR HOUSEHOLD' app-test-results/home.xml
-            echo "PASS: app launched and home screen rendered."
+            adb logcat -b all -d > app-test-results/logcat.txt 2>&1 || true
+            adb shell uiautomator dump /sdcard/window.xml > app-test-results/uiautomator.txt 2>&1 || true
+            adb pull /sdcard/window.xml app-test-results/home.xml >/dev/null 2>&1 || true
+            echo "=== APP PID ==="
+            cat app-test-results/app-pid.txt || true
+            echo "=== FATAL / APP LOGS ==="
+            grep -E 'FATAL EXCEPTION|AndroidRuntime|pk.household.budget|MainActivity' app-test-results/logcat.txt | tail -120 || true
+            if [ ! -s app-test-results/app-pid.txt ]; then
+              echo "FAIL: app process is not running after launch."
+              exit 1
+            fi
+            if [ ! -s app-test-results/home.xml ] || ! grep -q 'YOUR HOUSEHOLD' app-test-results/home.xml; then
+              echo "FAIL: app process is alive but home screen was not confirmed."
+              exit 1
+            fi
+            echo "PASS: app process is running and home screen rendered."
       - name: Upload emulator test evidence
         if: always()
         uses: actions/upload-artifact@v4
