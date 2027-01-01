@@ -140,10 +140,31 @@ class MainActivity:Activity(){
  private fun transaction(kind:String){
   val d=Dialog(this);val panel=LinearLayout(this).apply{orientation=1;setPadding(dp(22),dp(18),dp(22),dp(18));background=shape(C.white,24)}
   panel.addView(txt(if(kind=="Income")"Add income" else "Add expense",22f,C.ink,true));panel.addView(txt("Record money coming in or going out",12f,C.muted).apply{setPadding(0,dp(5),0,dp(16))})
-  fun field(h:String,number:Boolean=false)=EditText(this).apply{hint=h;textSize=14f;isSingleLine=true;setPadding(dp(12),dp(10),dp(12),dp(10));background=shape(C.bg,12);if(number)inputType=8194;panel.addView(this,LinearLayout.LayoutParams(-1,dp(48)).apply{bottomMargin=dp(9)})}
-  val title=field("Description");val amount=field("Amount in PKR",true);val cats=listOf("Groceries","Utilities","Rent","Fuel","Transport","Medical","Education","Shopping","Dining","Home","Other");var category=cats[0];var account="Cash";var type=kind
-  fun select(caption:String,items:List<String>,change:(String)->Unit){panel.addView(txt(caption,10f,C.muted,true).apply{setPadding(0,0,0,dp(3))});val sp=Spinner(this).apply{adapter=ArrayAdapter(this@MainActivity,android.R.layout.simple_spinner_dropdown_item,items);if(caption=="TYPE")setSelection(items.indexOf(kind).coerceAtLeast(0))};sp.onItemSelectedListener=object:AdapterView.OnItemSelectedListener{override fun onNothingSelected(p:AdapterView<*>?){};override fun onItemSelected(p:AdapterView<*>?,v:View?,pos:Int,id:Long){change(items[pos])}};panel.addView(sp,LinearLayout.LayoutParams(-1,dp(42)).apply{bottomMargin=dp(5)})}
-  select("TYPE",listOf("Expense","Income")){type=it};select("CATEGORY",cats){category=it};select("PAID VIA",listOf("Cash","Bank","Credit card")){account=it}
+  fun field(h:String,number:Boolean=false)=EditText(this).apply{hint=h;textSize=14f;setTextColor(C.ink);setHintTextColor(C.muted);isSingleLine=true;setPadding(dp(12),dp(10),dp(12),dp(10));background=shape(C.bg,12);if(number)inputType=8194;panel.addView(this,LinearLayout.LayoutParams(-1,dp(48)).apply{bottomMargin=dp(9)})}
+  val title=field("Description");val amount=field("Amount in PKR",true)
+  val expenseCats=listOf("Groceries","Electricity","Gas","Water","Internet & Mobile","Rent","House Maintenance","Fuel","Transport","Medical","Education","Shopping","Dining","Personal Care","Subscriptions","Family & Kids","Other")
+  val incomeCats=listOf("Salary","Business Income","Freelance / Consulting","Rental Income","Investment / Profit","Bonus","Commission","Gift","Refund","Other Income")
+  var category=if(kind=="Income")incomeCats[0] else expenseCats[0];var account="Cash";var type=kind
+  fun adapter(items:List<String>)=object:ArrayAdapter<String>(this,android.R.layout.simple_spinner_item,items){
+   override fun getView(position:Int,convertView:View?,parent:ViewGroup):View=(super.getView(position,convertView,parent) as TextView).apply{setTextColor(C.ink);textSize=14f}
+   override fun getDropDownView(position:Int,convertView:View?,parent:ViewGroup):View=(super.getDropDownView(position,convertView,parent) as TextView).apply{setTextColor(C.ink);textSize=14f;setPadding(dp(14),dp(10),dp(14),dp(10))}
+  }.also{it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)}
+  fun label(caption:String){panel.addView(txt(caption,10f,C.muted,true).apply{setPadding(0,0,0,dp(3))})}
+  label("TYPE");val typeSpinner=Spinner(this).apply{adapter=adapter(listOf("Expense","Income"));setSelection(if(kind=="Income")1 else 0)}
+  panel.addView(typeSpinner,LinearLayout.LayoutParams(-1,dp(42)).apply{bottomMargin=dp(5)})
+  label("CATEGORY");val categorySpinner=Spinner(this).apply{adapter=adapter(if(kind=="Income")incomeCats else expenseCats)}
+  panel.addView(categorySpinner,LinearLayout.LayoutParams(-1,dp(42)).apply{bottomMargin=dp(5)})
+  typeSpinner.onItemSelectedListener=object:AdapterView.OnItemSelectedListener{
+   override fun onNothingSelected(p:AdapterView<*>?){}
+   override fun onItemSelected(p:AdapterView<*>?,v:View?,pos:Int,id:Long){type=if(pos==1)"Income" else "Expense";val options=if(type=="Income")incomeCats else expenseCats;categorySpinner.adapter=adapter(options);category=options[0]}
+  }
+  categorySpinner.onItemSelectedListener=object:AdapterView.OnItemSelectedListener{
+   override fun onNothingSelected(p:AdapterView<*>?){}
+   override fun onItemSelected(p:AdapterView<*>?,v:View?,pos:Int,id:Long){val options=if(type=="Income")incomeCats else expenseCats;category=options[pos.coerceIn(0,options.lastIndex)]}
+  }
+  label("PAID VIA");val accountSpinner=Spinner(this).apply{adapter=adapter(listOf("Cash","Bank","Credit card"))}
+  accountSpinner.onItemSelectedListener=object:AdapterView.OnItemSelectedListener{override fun onNothingSelected(p:AdapterView<*>?){};override fun onItemSelected(p:AdapterView<*>?,v:View?,pos:Int,id:Long){account=listOf("Cash","Bank","Credit card")[pos]}}
+  panel.addView(accountSpinner,LinearLayout.LayoutParams(-1,dp(42)).apply{bottomMargin=dp(5)})
   val actions=LinearLayout(this).apply{orientation=0};actions.addView(MaterialButton(this).apply{text="Cancel";isAllCaps=false;setOnClickListener{d.dismiss()}},LinearLayout.LayoutParams(0,dp(48),1f))
   actions.addView(MaterialButton(this).apply{text="Save transaction";isAllCaps=false;backgroundTintList=android.content.res.ColorStateList.valueOf(C.green);setTextColor(C.white);setOnClickListener{val v=amount.text.toString().toDoubleOrNull();if(title.text.isNullOrBlank()||v==null||v<=0){amount.error="Enter a valid amount";return@setOnClickListener};db.add(title.text.toString(),category,v,type,account);d.dismiss();screen(tab)}},LinearLayout.LayoutParams(0,dp(48),1.5f));panel.addView(actions)
   d.setContentView(panel);d.window?.setBackgroundDrawableResource(android.R.color.transparent);d.show();d.window?.setLayout(resources.displayMetrics.widthPixels-dp(28),ViewGroup.LayoutParams.WRAP_CONTENT)
@@ -151,7 +172,7 @@ class MainActivity:Activity(){
  private fun planForm(){
   val d=Dialog(this);val panel=LinearLayout(this).apply{orientation=1;setPadding(dp(22),dp(18),dp(22),dp(18));background=shape(C.white,24)}
   panel.addView(txt("Instalment calculator",21f,C.ink,true));panel.addView(txt("Know the full cost before committing.",12f,C.muted).apply{setPadding(0,dp(5),0,dp(12))})
-  fun field(h:String,type:Int)=EditText(this).apply{hint=h;textSize=14f;isSingleLine=true;inputType=type;setPadding(dp(12),dp(8),dp(12),dp(8));background=shape(C.bg,12);panel.addView(this,LinearLayout.LayoutParams(-1,dp(46)).apply{bottomMargin=dp(8)})}
+  fun field(h:String,type:Int)=EditText(this).apply{hint=h;textSize=14f;setTextColor(C.ink);setHintTextColor(C.muted);isSingleLine=true;inputType=type;setPadding(dp(12),dp(8),dp(12),dp(8));background=shape(C.bg,12);panel.addView(this,LinearLayout.LayoutParams(-1,dp(46)).apply{bottomMargin=dp(8)})}
   val title=field("Purchase / plan name",1);val principal=field("Purchase amount (PKR)",8194);val rate=field("Total markup percentage",8194);val fee=field("Processing / other fee (PKR)",8194);val count=field("Number of instalments",2)
   val actions=LinearLayout(this).apply{orientation=0};actions.addView(MaterialButton(this).apply{text="Cancel";isAllCaps=false;setOnClickListener{d.dismiss()}},LinearLayout.LayoutParams(0,dp(48),1f))
   actions.addView(MaterialButton(this).apply{text="Calculate & save";isAllCaps=false;backgroundTintList=android.content.res.ColorStateList.valueOf(C.green);setTextColor(C.white);setOnClickListener{val p=principal.text.toString().toDoubleOrNull();val r=rate.text.toString().toDoubleOrNull();val f=fee.text.toString().toDoubleOrNull()?:0.0;val n=count.text.toString().toIntOrNull();if(title.text.isNullOrBlank()||p==null||p<=0||r==null||r<0||f<0||n==null||n<=0){AlertDialog.Builder(this@MainActivity).setMessage("Please enter valid values in all required fields.").setPositiveButton("OK",null).show();return@setOnClickListener};val m=p*r/100;val total=p+m+f;db.addPlan(title.text.toString(),p,m,f,n);d.dismiss();AlertDialog.Builder(this@MainActivity).setTitle("Your instalment estimate").setMessage("Purchase: "+money(p)+"\nMarkup: "+money(m)+"\nFees: "+money(f)+"\nTotal payable: "+money(total)+"\n\n"+n+" payments of "+money(total/n)).setPositiveButton("Done"){_,_->screen(103)}.show()}},LinearLayout.LayoutParams(0,dp(48),1.5f));panel.addView(actions)
