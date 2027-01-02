@@ -15,6 +15,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.*
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import java.text.NumberFormat
@@ -24,7 +25,7 @@ import java.util.Date
 import java.util.Locale
 
 private object C {
- const val ink=0xFF172B27.toInt(); const val muted=0xFF778680.toInt(); const val green=0xFF174C43.toInt()
+ const val ink=0xFF30343B.toInt(); const val muted=0xFF667085.toInt(); const val green=0xFF174C43.toInt()
  const val green2=0xFF236B5B.toInt(); const val mint=0xFFE3F2EC.toInt(); const val bg=0xFFF4F7F5.toInt()
  const val white=0xFFFFFFFF.toInt(); const val line=0xFFE7ECE9.toInt(); const val red=0xFFD65B55.toInt()
 }
@@ -53,9 +54,16 @@ class MainActivity:Activity(){
  private fun money(v:Double)="Rs. "+fmt.format(v);private fun dp(v:Int)=(v*resources.displayMetrics.density+.5f).toInt()
  private fun shape(color:Int,r:Int)=GradientDrawable().apply{setColor(color);cornerRadius=dp(r).toFloat()}
  private fun txt(s:String,z:Float=14f,col:Int=C.ink,b:Boolean=false)=TextView(this).apply{text=s;textSize=z;setTextColor(col);if(b)setTypeface(null,Typeface.BOLD);includeFontPadding=false}
- override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);db=BudgetDb(this);window.statusBarColor=C.bg;window.navigationBarColor=C.white;window.decorView.systemUiVisibility=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;screen(101)}
+ override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);WindowCompat.setDecorFitsSystemWindows(window,true);db=BudgetDb(this);window.statusBarColor=C.bg;window.navigationBarColor=C.white;window.decorView.systemUiVisibility=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;screen(101)}
+ override fun onBackPressed(){if(tab!=101)screen(101)else super.onBackPressed()}
  private fun screen(which:Int){
   tab=which;root=LinearLayout(this).apply{orientation=1;setBackgroundColor(C.bg)}
+  if(which!=101){
+   val header=LinearLayout(this).apply{orientation=0;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(12),dp(4),dp(20),dp(4));setBackgroundColor(C.bg)}
+   header.addView(txt("‹",32f,C.ink,true).apply{gravity=Gravity.CENTER;isClickable=true;isFocusable=true;setOnClickListener{screen(101)}},LinearLayout.LayoutParams(dp(44),dp(48)))
+   header.addView(txt(when(which){102->"Activity";103->"Instalments";else->"Insights"},18f,C.ink,true))
+   root.addView(header,LinearLayout.LayoutParams(-1,dp(52)))
+  }
   val scroll=ScrollView(this).apply{isFillViewport=true;clipToPadding=false}
   body=LinearLayout(this).apply{orientation=1;setPadding(dp(20),dp(18),dp(20),dp(24))}
   scroll.addView(body);root.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
@@ -169,7 +177,7 @@ class MainActivity:Activity(){
   label("PAID VIA");val accountSpinner=Spinner(this).apply{adapter=adapter(listOf("Cash","Bank","Credit card"))}
   accountSpinner.onItemSelectedListener=object:AdapterView.OnItemSelectedListener{override fun onNothingSelected(p:AdapterView<*>?){};override fun onItemSelected(p:AdapterView<*>?,v:View?,pos:Int,id:Long){account=listOf("Cash","Bank","Credit card")[pos]}}
   panel.addView(accountSpinner,LinearLayout.LayoutParams(-1,dp(42)).apply{bottomMargin=dp(5)})
-  val actions=LinearLayout(this).apply{orientation=0};actions.addView(MaterialButton(this).apply{text="Cancel";isAllCaps=false;setOnClickListener{d.dismiss()}},LinearLayout.LayoutParams(0,dp(48),1f))
+  val actions=LinearLayout(this).apply{orientation=0};actions.addView(MaterialButton(this).apply{text="Back";isAllCaps=false;setOnClickListener{d.dismiss()}},LinearLayout.LayoutParams(0,dp(48),1f))
   actions.addView(MaterialButton(this).apply{text="Save transaction";isAllCaps=false;backgroundTintList=android.content.res.ColorStateList.valueOf(C.green);setTextColor(C.white);setOnClickListener{val v=amount.text.toString().toDoubleOrNull();if(title.text.isNullOrBlank()||v==null||v<=0){amount.error="Enter a valid amount";return@setOnClickListener};db.add(title.text.toString(),category,v,type,account);d.dismiss();screen(tab)}},LinearLayout.LayoutParams(0,dp(48),1.5f));panel.addView(actions)
   d.setContentView(panel);d.window?.setBackgroundDrawableResource(android.R.color.transparent);d.show();d.window?.setLayout(resources.displayMetrics.widthPixels-dp(28),ViewGroup.LayoutParams.WRAP_CONTENT)
  }
