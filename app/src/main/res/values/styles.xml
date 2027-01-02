@@ -3,6 +3,8 @@
         <item name="colorPrimary">#145A54</item>
         <item name="colorPrimaryVariant">#0D403C</item>
         <item name="colorSecondary">#E0A458</item>
+        <item name="colorControlNormal">#778680</item>
+        <item name="colorControlActivated">#174C43</item>
         <item name="android:fontFamily">sans</item>
         <item name="android:textColorPrimary">#172B27</item>
         <item name="android:textColorSecondary">#586A63</item>
