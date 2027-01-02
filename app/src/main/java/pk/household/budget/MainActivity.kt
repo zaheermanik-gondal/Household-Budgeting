@@ -16,6 +16,9 @@ import android.view.ViewGroup
 import android.widget.*
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import java.text.NumberFormat
@@ -54,10 +57,10 @@ class MainActivity:Activity(){
  private fun money(v:Double)="Rs. "+fmt.format(v);private fun dp(v:Int)=(v*resources.displayMetrics.density+.5f).toInt()
  private fun shape(color:Int,r:Int)=GradientDrawable().apply{setColor(color);cornerRadius=dp(r).toFloat()}
  private fun txt(s:String,z:Float=14f,col:Int=C.ink,b:Boolean=false)=TextView(this).apply{text=s;textSize=z;setTextColor(col);if(b)setTypeface(null,Typeface.BOLD);includeFontPadding=false}
- override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);WindowCompat.setDecorFitsSystemWindows(window,true);db=BudgetDb(this);window.statusBarColor=C.bg;window.navigationBarColor=C.white;window.decorView.systemUiVisibility=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;screen(101)}
+ override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);WindowCompat.setDecorFitsSystemWindows(window,false);db=BudgetDb(this);window.statusBarColor=Color.TRANSPARENT;window.navigationBarColor=Color.TRANSPARENT;WindowInsetsControllerCompat(window,window.decorView).apply{isAppearanceLightStatusBars=true;isAppearanceLightNavigationBars=true};screen(101)}
  override fun onBackPressed(){if(tab!=101)screen(101)else super.onBackPressed()}
  private fun screen(which:Int){
-  tab=which;root=LinearLayout(this).apply{orientation=1;setBackgroundColor(C.bg)}
+  tab=which;root=LinearLayout(this).apply{orientation=1;setBackgroundColor(C.white)}
   if(which!=101){
    val header=LinearLayout(this).apply{orientation=0;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(12),dp(4),dp(20),dp(4));setBackgroundColor(C.bg)}
    header.addView(txt("‹",32f,C.ink,true).apply{gravity=Gravity.CENTER;isClickable=true;isFocusable=true;setOnClickListener{screen(101)}},LinearLayout.LayoutParams(dp(44),dp(48)))
@@ -65,7 +68,7 @@ class MainActivity:Activity(){
    root.addView(header,LinearLayout.LayoutParams(-1,dp(52)))
   }
   val scroll=ScrollView(this).apply{isFillViewport=true;clipToPadding=false}
-  body=LinearLayout(this).apply{orientation=1;setPadding(dp(20),dp(18),dp(20),dp(24))}
+  body=LinearLayout(this).apply{orientation=1;setBackgroundColor(C.bg);setPadding(dp(20),dp(18),dp(20),dp(24))}
   scroll.addView(body);root.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
   val nav=LinearLayout(this).apply{
    orientation=0;gravity=Gravity.CENTER;setBackgroundColor(C.white);elevation=dp(10).toFloat();setPadding(dp(4),dp(5),dp(4),dp(5))
@@ -77,7 +80,7 @@ class MainActivity:Activity(){
    item.addView(txt(label,10f,if(active)C.green else C.muted,active).apply{gravity=Gravity.CENTER;setPadding(0,dp(2),0,0)})
    nav.addView(item,LinearLayout.LayoutParams(0,-1,1f).apply{setMargins(dp(2),0,dp(2),0)})
   }
-  root.addView(nav,LinearLayout.LayoutParams(-1,dp(64)));setContentView(root)
+  root.addView(nav,LinearLayout.LayoutParams(-1,dp(64)));ViewCompat.setOnApplyWindowInsetsListener(root){view,insets->val bars=insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout());view.setPadding(0,bars.top,0,bars.bottom);insets};setContentView(root);ViewCompat.requestApplyInsets(root)
   when(which){101->home();102->activityPage();103->plansPage();104->insightsPage()}
  }
  private fun add(s:String,z:Float=14f,col:Int=C.ink,b:Boolean=false,top:Int=0){body.addView(txt(s,z,col,b),LinearLayout.LayoutParams(-1,-2).apply{topMargin=dp(top)})}
@@ -120,7 +123,7 @@ class MainActivity:Activity(){
  private fun empty(title:String,sub:String){val c=card(20);c.gravity=Gravity.CENTER;c.addView(txt("◌",30f,C.green,true).apply{gravity=Gravity.CENTER});c.addView(txt(title,16f,C.ink,true).apply{gravity=Gravity.CENTER;setPadding(0,dp(8),0,dp(4))});c.addView(txt(sub,12f,C.muted).apply{gravity=Gravity.CENTER})}
  private fun activityPage(){
   heading("Activity","Your household money movement")
-  val search=EditText(this).apply{hint="Search transactions";textSize=14f;isSingleLine=true;setPadding(dp(14),dp(10),dp(14),dp(10));background=shape(C.white,14)}
+  val search=EditText(this).apply{hint="Search transactions";textSize=14f;setTextColor(C.ink);setHintTextColor(C.muted);isSingleLine=true;setPadding(dp(14),dp(10),dp(14),dp(10));background=shape(C.white,14)}
   body.addView(search,LinearLayout.LayoutParams(-1,dp(48)).apply{topMargin=dp(16)})
   val list=LinearLayout(this).apply{orientation=1};body.addView(list)
   fun populate(q:String){list.removeAllViews();val items=db.recent().filter{it[0].contains(q,true)||it[1].contains(q,true)||it[4].contains(q,true)};if(items.isEmpty()){list.addView(txt("No matching transactions",13f,C.muted).apply{setPadding(0,dp(22),0,0)});return}
@@ -158,8 +161,8 @@ class MainActivity:Activity(){
   val incomeCats=listOf("Salary","Business Income","Freelance / Consulting","Rental Income","Investment / Profit","Bonus","Commission","Gift","Refund","Other Income")
   var category=if(kind=="Income")incomeCats[0] else expenseCats[0];var account="Cash";var type=kind
   fun adapter(items:List<String>)=object:ArrayAdapter<String>(this,android.R.layout.simple_spinner_item,items){
-   override fun getView(position:Int,convertView:View?,parent:ViewGroup):View=(super.getView(position,convertView,parent) as TextView).apply{setTextColor(C.ink);textSize=14f}
-   override fun getDropDownView(position:Int,convertView:View?,parent:ViewGroup):View=(super.getDropDownView(position,convertView,parent) as TextView).apply{setTextColor(C.ink);textSize=14f;setPadding(dp(14),dp(10),dp(14),dp(10))}
+   override fun getView(position:Int,convertView:View?,parent:ViewGroup):View=(super.getView(position,convertView,parent) as TextView).apply{setTextColor(C.ink);textSize=14f;gravity=Gravity.CENTER_VERTICAL;setBackgroundColor(C.white)}
+   override fun getDropDownView(position:Int,convertView:View?,parent:ViewGroup):View=(super.getDropDownView(position,convertView,parent) as TextView).apply{setTextColor(C.ink);textSize=14f;gravity=Gravity.CENTER_VERTICAL;setBackgroundColor(C.white);setPadding(dp(14),dp(10),dp(14),dp(10))}
   }.also{it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)}
   fun label(caption:String){panel.addView(txt(caption,10f,C.muted,true).apply{setPadding(0,0,0,dp(3))})}
   label("TYPE");val typeSpinner=Spinner(this).apply{adapter=adapter(listOf("Expense","Income"));setSelection(if(kind=="Income")1 else 0)}
