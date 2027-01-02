@@ -15,7 +15,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.*
 import androidx.core.content.ContextCompat
-import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import java.text.NumberFormat
@@ -60,12 +59,17 @@ class MainActivity:Activity(){
   val scroll=ScrollView(this).apply{isFillViewport=true;clipToPadding=false}
   body=LinearLayout(this).apply{orientation=1;setPadding(dp(20),dp(18),dp(20),dp(24))}
   scroll.addView(body);root.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
-  val nav=BottomNavigationView(this).apply{
-   setBackgroundColor(C.white);elevation=dp(10).toFloat();labelVisibilityMode=BottomNavigationView.LABEL_VISIBILITY_LABELED
-   menu.add(0,101,0,"Home").setIcon(android.R.drawable.ic_menu_view);menu.add(0,102,1,"Activity").setIcon(android.R.drawable.ic_menu_recent_history);menu.add(0,103,2,"Plans").setIcon(android.R.drawable.ic_menu_agenda);menu.add(0,104,3,"Insights").setIcon(android.R.drawable.ic_menu_sort_by_size)
-   selectedItemId=which
-   setOnItemSelectedListener{when(it.itemId){101->screen(101);102->screen(102);103->screen(103);104->screen(104)};true}
-  };root.addView(nav,LinearLayout.LayoutParams(-1,dp(64)));setContentView(root)
+  val nav=LinearLayout(this).apply{
+   orientation=0;gravity=Gravity.CENTER;setBackgroundColor(C.white);elevation=dp(10).toFloat();setPadding(dp(4),dp(5),dp(4),dp(5))
+  }
+  listOf(Triple(101,"⌂","Home"),Triple(102,"≡","Activity"),Triple(103,"▤","Plans"),Triple(104,"▥","Insights")).forEach{(id,glyph,label)->
+   val active=id==which
+   val item=LinearLayout(this).apply{orientation=1;gravity=Gravity.CENTER;isClickable=true;isFocusable=true;background=if(active)shape(C.mint,14) else null;setPadding(0,dp(3),0,dp(3));setOnClickListener{if(tab!=id)screen(id)}}
+   item.addView(txt(glyph,20f,if(active)C.green else C.muted,true).apply{gravity=Gravity.CENTER})
+   item.addView(txt(label,10f,if(active)C.green else C.muted,active).apply{gravity=Gravity.CENTER;setPadding(0,dp(2),0,0)})
+   nav.addView(item,LinearLayout.LayoutParams(0,-1,1f).apply{setMargins(dp(2),0,dp(2),0)})
+  }
+  root.addView(nav,LinearLayout.LayoutParams(-1,dp(64)));setContentView(root)
   when(which){101->home();102->activityPage();103->plansPage();104->insightsPage()}
  }
  private fun add(s:String,z:Float=14f,col:Int=C.ink,b:Boolean=false,top:Int=0){body.addView(txt(s,z,col,b),LinearLayout.LayoutParams(-1,-2).apply{topMargin=dp(top)})}
