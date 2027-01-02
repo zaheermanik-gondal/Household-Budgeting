@@ -159,7 +159,7 @@ class MainActivity:Activity(){
   val title=field("Description");val amount=field("Amount in PKR",true)
   val expenseCats=listOf("Groceries","Electricity","Gas","Water","Internet & Mobile","Rent","House Maintenance","Fuel","Transport","Medical","Education","Shopping","Dining","Personal Care","Subscriptions","Family & Kids","Other")
   val incomeCats=listOf("Salary","Business Income","Freelance / Consulting","Rental Income","Investment / Profit","Bonus","Commission","Gift","Refund","Other Income")
-  val selectedCategory=arrayOf(if(kind=="Income")incomeCats[0] else expenseCats[0]);val selectedAccount=arrayOf("Cash");val selectedType=arrayOf(kind)
+  var selectedCategory=if(kind=="Income")incomeCats[0] else expenseCats[0];var selectedAccount="Cash";var selectedType=kind
   fun adapter(items:List<String>)=object:ArrayAdapter<String>(this,android.R.layout.simple_spinner_item,items){
    override fun getView(position:Int,convertView:View?,parent:ViewGroup):View=(super.getView(position,convertView,parent) as TextView).apply{setTextColor(C.ink);textSize=14f;gravity=Gravity.CENTER_VERTICAL;setBackgroundColor(C.white)}
    override fun getDropDownView(position:Int,convertView:View?,parent:ViewGroup):View=(super.getDropDownView(position,convertView,parent) as TextView).apply{setTextColor(C.ink);textSize=14f;gravity=Gravity.CENTER_VERTICAL;setBackgroundColor(C.white);setPadding(dp(14),dp(10),dp(14),dp(10))}
@@ -171,14 +171,14 @@ class MainActivity:Activity(){
   panel.addView(categorySpinner,LinearLayout.LayoutParams(-1,dp(42)).apply{bottomMargin=dp(5)})
   typeSpinner.onItemSelectedListener=object:AdapterView.OnItemSelectedListener{
    override fun onNothingSelected(p:AdapterView<*>?){}
-   override fun onItemSelected(p:AdapterView<*>?,v:View?,pos:Int,id:Long){selectedType[0]=if(pos==1)"Income" else "Expense";val options=if(selectedType[0]=="Income")incomeCats else expenseCats;categorySpinner.setAdapter(adapter(options));selectedCategory[0]=options[0]}
+   override fun onItemSelected(p:AdapterView<*>?,v:View?,pos:Int,id:Long){selectedType=if(pos==1)"Income" else "Expense";val options=if(selectedType[0]=="Income")incomeCats else expenseCats;categorySpinner.setAdapter(adapter(options));selectedCategory=options[0]}
   }
   categorySpinner.onItemSelectedListener=object:AdapterView.OnItemSelectedListener{
    override fun onNothingSelected(p:AdapterView<*>?){}
    override fun onItemSelected(p:AdapterView<*>?,v:View?,pos:Int,id:Long){val options=if(selectedType[0]=="Income")incomeCats else expenseCats;selectedCategory[0]=options[pos.coerceIn(0,options.lastIndex)]}
   }
   label("PAID VIA");val accountSpinner=Spinner(this);accountSpinner.adapter=adapter(listOf("Cash","Bank","Credit card"));accountSpinner.popupBackground=shape(C.white,12)
-  accountSpinner.onItemSelectedListener=object:AdapterView.OnItemSelectedListener{override fun onNothingSelected(p:AdapterView<*>?){};override fun onItemSelected(p:AdapterView<*>?,v:View?,pos:Int,id:Long){selectedAccount[0]=listOf("Cash","Bank","Credit card")[pos]}}
+  accountSpinner.onItemSelectedListener=object:AdapterView.OnItemSelectedListener{override fun onNothingSelected(p:AdapterView<*>?){};override fun onItemSelected(p:AdapterView<*>?,v:View?,pos:Int,id:Long){selectedAccount=listOf("Cash","Bank","Credit card")[pos]}}
   panel.addView(accountSpinner,LinearLayout.LayoutParams(-1,dp(42)).apply{bottomMargin=dp(5)})
   val actions=LinearLayout(this).apply{orientation=0};actions.addView(MaterialButton(this).apply{text="Back";isAllCaps=false;setOnClickListener{d.dismiss()}},LinearLayout.LayoutParams(0,dp(48),1f))
   actions.addView(MaterialButton(this).apply{text="Save transaction";isAllCaps=false;backgroundTintList=android.content.res.ColorStateList.valueOf(C.green);setTextColor(C.white);setOnClickListener{val v=amount.text.toString().toDoubleOrNull();if(title.text.isNullOrBlank()||v==null||v<=0){amount.error="Enter a valid amount";return@setOnClickListener};db.add(title.text.toString(),selectedCategory[0],v,selectedType[0],selectedAccount[0]);d.dismiss();screen(tab)}},LinearLayout.LayoutParams(0,dp(48),1.5f));panel.addView(actions)
