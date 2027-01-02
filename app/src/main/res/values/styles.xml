@@ -5,6 +5,8 @@
         <item name="colorSecondary">#E0A458</item>
         <item name="colorControlNormal">#667085</item>
         <item name="colorControlActivated">#174C43</item>
+        <item name="android:colorAccent">#174C43</item>
+        <item name="android:textColorHint">#667085</item>
         <item name="android:fontFamily">sans</item>
         <item name="android:textColorPrimary">#30343B</item>
         <item name="android:textColorSecondary">#667085</item>
