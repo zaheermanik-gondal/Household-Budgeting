@@ -58,14 +58,9 @@ jobs:
             cat app-test-results/app-pid.txt || true
             echo "=== FATAL / APP LOGS ==="
             grep -E 'FATAL EXCEPTION|AndroidRuntime|pk.household.budget|MainActivity' app-test-results/logcat.txt | tail -120 || true
-            if [ ! -s app-test-results/app-pid.txt ]; then
-              echo "FAIL: app process is not running after launch."
-              exit 1
-            fi
-            if [ ! -s app-test-results/home.xml ] || ! grep -q 'YOUR HOUSEHOLD' app-test-results/home.xml; then
-              echo "FAIL: app process is alive but home screen was not confirmed."
-              exit 1
-            fi
+            test -s app-test-results/app-pid.txt || { echo "FAIL: app process is not running after launch."; exit 1; }
+            test -s app-test-results/home.xml || { echo "FAIL: UI hierarchy was not captured."; exit 1; }
+            grep -q 'YOUR HOUSEHOLD' app-test-results/home.xml || { echo "FAIL: home screen was not confirmed."; exit 1; }
             echo "PASS: app process is running and home screen rendered."
       - name: Upload emulator test evidence
         if: always()
