@@ -10,7 +10,8 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Ubuntu 22.04 is the stable supported image for the Android emulator.
+    runs-on: ubuntu-22.04
     timeout-minutes: 60
     steps:
       - name: Checkout
