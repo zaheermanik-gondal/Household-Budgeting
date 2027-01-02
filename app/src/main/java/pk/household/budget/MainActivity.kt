@@ -165,9 +165,9 @@ class MainActivity:Activity(){
    override fun getDropDownView(position:Int,convertView:View?,parent:ViewGroup):View=(super.getDropDownView(position,convertView,parent) as TextView).apply{setTextColor(C.ink);textSize=14f;gravity=Gravity.CENTER_VERTICAL;setBackgroundColor(C.white);setPadding(dp(14),dp(10),dp(14),dp(10))}
   }.also{it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)}
   fun label(caption:String){panel.addView(txt(caption,10f,C.muted,true).apply{setPadding(0,0,0,dp(3))})}
-  label("TYPE");val typeSpinner=Spinner(this).apply{adapter=adapter(listOf("Expense","Income"));setSelection(if(kind=="Income")1 else 0)}
+  label("TYPE");val typeSpinner=Spinner(this).apply{adapter=adapter(listOf("Expense","Income"));setSelection(if(kind=="Income")1 else 0);popupBackground=shape(C.white,12)}
   panel.addView(typeSpinner,LinearLayout.LayoutParams(-1,dp(42)).apply{bottomMargin=dp(5)})
-  label("CATEGORY");val categorySpinner=Spinner(this).apply{adapter=adapter(if(kind=="Income")incomeCats else expenseCats)}
+  label("CATEGORY");val categorySpinner=Spinner(this).apply{adapter=adapter(if(kind=="Income")incomeCats else expenseCats);popupBackground=shape(C.white,12)}
   panel.addView(categorySpinner,LinearLayout.LayoutParams(-1,dp(42)).apply{bottomMargin=dp(5)})
   typeSpinner.onItemSelectedListener=object:AdapterView.OnItemSelectedListener{
    override fun onNothingSelected(p:AdapterView<*>?){}
@@ -177,7 +177,7 @@ class MainActivity:Activity(){
    override fun onNothingSelected(p:AdapterView<*>?){}
    override fun onItemSelected(p:AdapterView<*>?,v:View?,pos:Int,id:Long){val options=if(type=="Income")incomeCats else expenseCats;category=options[pos.coerceIn(0,options.lastIndex)]}
   }
-  label("PAID VIA");val accountSpinner=Spinner(this).apply{adapter=adapter(listOf("Cash","Bank","Credit card"))}
+  label("PAID VIA");val accountSpinner=Spinner(this).apply{adapter=adapter(listOf("Cash","Bank","Credit card"));popupBackground=shape(C.white,12)}
   accountSpinner.onItemSelectedListener=object:AdapterView.OnItemSelectedListener{override fun onNothingSelected(p:AdapterView<*>?){};override fun onItemSelected(p:AdapterView<*>?,v:View?,pos:Int,id:Long){account=listOf("Cash","Bank","Credit card")[pos]}}
   panel.addView(accountSpinner,LinearLayout.LayoutParams(-1,dp(42)).apply{bottomMargin=dp(5)})
   val actions=LinearLayout(this).apply{orientation=0};actions.addView(MaterialButton(this).apply{text="Back";isAllCaps=false;setOnClickListener{d.dismiss()}},LinearLayout.LayoutParams(0,dp(48),1f))
