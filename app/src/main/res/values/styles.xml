@@ -6,10 +6,10 @@
         <item name="colorControlNormal">#778680</item>
         <item name="colorControlActivated">#174C43</item>
         <item name="android:fontFamily">sans</item>
-        <item name="android:textColorPrimary">#172B27</item>
-        <item name="android:textColorSecondary">#586A63</item>
+        <item name="android:textColorPrimary">#30343B</item>
+        <item name="android:textColorSecondary">#667085</item>
         <item name="android:editTextColor">#172B27</item>
-        <item name="android:statusBarColor">#103F3B</item>
+        <item name="android:statusBarColor">#174C43</item>
         <item name="android:navigationBarColor">#103F3B</item>
     </style>
 </resources>
