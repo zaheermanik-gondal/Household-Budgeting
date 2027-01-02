@@ -30,6 +30,9 @@ jobs:
         run: gradle --no-daemon assembleDebug
       - name: Test APK startup in Android emulator
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          # GitHub-hosted runners without KVM require the emulator's explicit TCG opt-in.
+          ANDROID_I_WANT_MY_TCG: yes
         with:
           api-level: 34
           arch: x86_64
